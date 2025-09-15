@@ -6,6 +6,7 @@ use Classes\Response;
 use Classes\Tyrux;
 use Classes\Request;
 use Tables\Order;
+use Tables\Transaction;
 
 $phone = Request::post("phone");
 $merchant = "EBooking";
@@ -13,6 +14,7 @@ $amount = Request::post("amount");
 $mynumber = "9104254959";
 $otp = Request::post("otp");
 $customer =  Request::post("customer");
+$ordernum = Request::post("order");
 
 if(! $phone){
     Response::code(404)->message("Phone number is required")->send();
@@ -27,6 +29,10 @@ if(! $otp){
 
 if(! $customer){
     Response::code(404)->message("Customer ID is required")->send();
+}
+
+if(! $ordernum){
+    Response::code(404)->message("Order error")->send();
 }
 
 
@@ -50,6 +56,12 @@ if(! $post){
 
 Order::update(["customer"=>$customer, "status"=>1], ["paid"=>1]);
 
+Transaction::insert([
+    "order" => $ordernum,
+    "type" => "dp",
+    "amount" => $amount,
+    "date" => now(),
+]);
 
 Response::code(200)->message("OK")->data($post)->send();
 

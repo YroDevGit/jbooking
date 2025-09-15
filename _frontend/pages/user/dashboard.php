@@ -435,6 +435,8 @@
                     });
                 } else if (send.code == 400) {
                     $theme = send.order.theme;
+                    $order = send.order.id;
+                    prbasket['ordernum'] = $order;
                     $colors = send.colors;
                     $packagename = send.package.name;
                     $packageid = send.package.id;
@@ -454,7 +456,7 @@
                     tdp1.innerHTML = "₱" + $packagedp;
 
                     for (col in $colors) {
-                        console.log(col);
+                        //console.log(col);
                         DOM.add_html("#tcolors", `<span class="color-swatch ${$colors[col]}"></span>`);
                     }
                     getFoods($packageid);
@@ -575,7 +577,7 @@
                         } else {
                             paymentbasket = data;
                             receiver.value = data.name;
-                            console.log(paymentbasket);
+                            //console.log(paymentbasket);
                             otpinfo.innerHTML = `OTP was sent to your email ${data.email}`;
                             myModal.hide();
                             otpModal.show();
@@ -594,7 +596,7 @@
 
             tyrax.post({
                 url: "curl/postpay",
-                request:{phone: phone, amount: amount, otp: otpCode, customer:customer},
+                request:{phone: phone, amount: amount, otp: otpCode, customer:customer, order: prbasket['ordernum']},
                 wait: ()=> LOADING.load(true),
                 done: ()=>LOADING.load(false),
                 response: (send)=>{

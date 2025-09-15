@@ -157,6 +157,14 @@ Migration::table_ts("order", [
     "status" => ["int"=>11, "default"=>1],
 ]);
 
+Migration::table_ts("transaction", [
+    "id"=> "@primary",
+    "order" => "varchar",
+    "type" => "varchar",
+    "date" => "datetime",
+    "amount" => "float",
+    "status" => ["int"=>11, "default"=>1]
+]);
 
 
 

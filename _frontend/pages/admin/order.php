@@ -5,11 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
-    <!-- Bootstrap 5 CSS from CDN for styling -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- DataTables CSS from CDN -->
     <link href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css" rel="stylesheet">
-    <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <style>
@@ -97,6 +94,7 @@
         .status-confirmed {
             background-color: #5cb85c;
         }
+
 
         .status-paid {
             background-color: #007bff;
@@ -194,18 +192,24 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            <i class="fa-solid fa-cart-shopping"></i> Orders
+                        <a class="nav-link" href="<?=page('admin/package')?>">
+                            <i class="fa-solid fa-cart-shopping"></i> Package
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" style="display: none;">
                         <a class="nav-link" href="#">
                             <i class="fa-solid fa-users"></i> Customers
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" style="display: none;">
                         <a class="nav-link" href="#">
                             <i class="fa-solid fa-gear"></i> Settings
+                        </a>
+                    </li>
+
+                    <li class="nav-item" >
+                        <a class="nav-link" href="/">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
                         </a>
                     </li>
                 </ul>
@@ -253,49 +257,41 @@
                     </div>
                     <div class="mb-3">
                         <label for="amountReceived" class="form-label">Amount Received</label>
-                        <input type="number" class="form-control" id="amountReceived" required>
+                        <input type="number" name="amount" class="form-control" id="amountReceived" required>
                     </div>
                     <div id="paymentMessage" class="mt-2 text-danger"></div>
+
+                    <div class="modal-footer-custom">
+                        <button type="button" class="btn btn-secondary" id="paymentCancelBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                        <button type="button" class="btn btn-primary" style="display: none;" id="paymentSubmitBtn">Submit</button>
+                    </div>
                 </form>
-            </div>
-            <div class="modal-footer-custom">
-                <button type="button" class="btn btn-secondary" id="paymentCancelBtn">Cancel</button>
-                <button type="submit" form="paymentForm" class="btn btn-primary" id="paymentSubmitBtn">Submit</button>
             </div>
         </div>
     </div>
 
-    <!-- jQuery and DataTables JavaScript from CDN -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
-    <?=import_currency()?>
+    <?= import_currency() ?>
     <?= import_tyrux() ?>
     <?= import_twal() ?>
 
     <script>
         $(document).ready(async function() {
-            // Sample data with the new 'amount' field
             var data = null;
-            /** 
-            var data = [
-                { "orderNumber": "ORD-1001", "customer": "John Doe", "date": "2025-09-10", "status": "Pending", "dateEnd": "N/A", "amount": 150.00 },
-                { "orderNumber": "ORD-1002", "customer": "Jane Smith", "date": "2025-09-09", "status": "Done", "dateEnd": "2025-09-12", "amount": 250.75 },
-                { "orderNumber": "ORD-1003", "customer": "Peter Jones", "date": "2025-09-08", "status": "Paid", "dateEnd": "2025-09-11", "amount": 75.50 },
-                { "orderNumber": "ORD-1004", "customer": "Mary Lee", "date": "2025-09-07", "status": "Cancelled", "dateEnd": "N/A", "amount": 300.00 },
-                { "orderNumber": "ORD-1005", "customer": "Robert Kim", "date": "2025-09-06", "status": "Pending", "dateEnd": "N/A", "amount": 120.25 },
-                { "orderNumber": "ORD-1006", "customer": "Michael Brown", "date": "2025-09-05", "status": "Done", "dateEnd": "2025-09-08", "amount": 99.99 },
-                { "orderNumber": "ORD-1007", "customer": "Lisa Davis", "date": "2025-09-04", "status": "Paid", "dateEnd": "2025-09-06", "amount": 425.10 }
-            ];**/
 
-            function getShedule($id){
-                return new Promise((resolve, reject)=>{
+            function getShedule($id) {
+                return new Promise((resolve, reject) => {
                     tyrax.get({
                         url: "schedule/getbyid",
-                        request: {id: $id},
-                        response: (send)=>{
-                            if(send.code == 200){
+                        request: {
+                            id: $id
+                        },
+                        response: (send) => {
+                            if (send.code == 200) {
                                 resolve(send.schedule);
-                            }else{
+                            } else {
                                 reject([]);
                             }
                         }
@@ -307,7 +303,7 @@
                 return new Promise((resolve, reject) => {
                     tyrax.post({
                         url: "order/all",
-                        response: async(send) => {
+                        response: async (send) => {
                             if (send.code == 200) {
                                 $data = send.data;
                                 resolve($data);
@@ -321,7 +317,6 @@
 
             data = await getAllOrders();
             console.log(data);
-            // Initialize DataTables
             var table = $('#myTable').DataTable({
                 data: data,
                 columns: [{
@@ -331,26 +326,25 @@
                     {
                         data: 'customer',
                         title: 'Customer ID'
-                    }, // replace with name if you have a join
+                    },
                     {
                         data: 'price',
                         title: 'Price',
-                        render: function(data, type, row){
+                        render: function(data, type, row) {
                             return CURRENCY.peso(data);
                         }
                     },
                     {
                         data: 'dp',
                         title: 'Downpayment',
-                        render: function(data, type, row){
+                        render: function(data, type, row) {
                             return CURRENCY.peso(data);
                         }
                     },
                     {
-                        data: 'status',
+                        data: 'paid',
                         title: 'Status',
                         render: function(data, type, row) {
-                            // Example: numeric -> label
                             let statusMap = {
                                 0: {
                                     label: 'Pending',
@@ -366,7 +360,7 @@
                                 },
                                 10: {
                                     label: 'PAID',
-                                    class: 'confirmed'
+                                    class: 'paid'
                                 }
                             };
                             let status = statusMap[data] || {
@@ -379,7 +373,7 @@
                     {
                         data: 'dateset',
                         title: 'Date Scedhule'
-                    }, // or remove if not needed
+                    },
                     {
                         data: 'topay',
                         title: 'Amount to Pay',
@@ -392,9 +386,9 @@
                         title: 'Action',
                         render: function(data, type, row, meta) {
                             return `
-                    <button class="action-btn action-done" data-action="Done" data-index="${meta.row}" title="Mark as Done"><i class="fa-solid fa-check"></i></button>
+                    <button style='display:none' class="action-btn action-done" data-action="Done" data-index="${meta.row}" title="Mark as Done"><i class="fa-solid fa-check"></i></button>
                     <button class="action-btn action-pay" data-action="Paid" data-index="${meta.row}" title="Mark as Paid"><i class="fa-solid fa-credit-card"></i></button>
-                    <button class="action-btn action-cancel" data-action="Cancelled" data-index="${meta.row}" title="Cancel Order"><i class="fa-solid fa-xmark"></i></button>
+                    <button style='display:none' class="action-btn action-cancel" data-action="Cancelled" data-index="${meta.row}" title="Cancel Order"><i class="fa-solid fa-xmark"></i></button>
                 `;
                         },
                         orderable: false
@@ -404,7 +398,6 @@
             });
 
 
-            // Handle action button clicks using a delegated event listener
             $('#myTable').on('click', '.action-btn', function() {
                 var action = $(this).data('action');
                 var rowIndex = $(this).data('index');
@@ -413,7 +406,6 @@
                 if (action === 'Paid') {
                     showPaymentModal(rowData, rowIndex);
                 } else {
-                    // Use a simple alert for 'Done' and 'Cancelled' actions
                     alert(`Order ${rowData.orderNumber} has been marked as "${action}".`);
 
                     var newDateEnd = (action === 'Done') ? new Date().toISOString().slice(0, 10) : rowData.dateEnd;
@@ -423,7 +415,6 @@
                 }
             });
 
-            // Payment Modal Logic
             var paymentModal = $('#paymentModal');
             var amountToPayInput = $('#amountToPay');
             var amountReceivedInput = $('#amountReceived');
@@ -431,25 +422,34 @@
             var paymentSubmitBtn = $('#paymentSubmitBtn');
             var paymentCancelBtn = $('#paymentCancelBtn');
 
-            async function checkOrder($id){
+            async function checkOrder($id) {
                 return await tyrax.async({
                     url: "order/getbyid",
-                    request: {id: $id}
+                    request: {
+                        id: $id
+                    }
                 });
             }
 
+            let checkoutbasket = [];
             async function showPaymentModal(rowData, rowIndex) {
-                if(rowData.status == 0){
-                    twal.err("Customer must need to pay downpayment first");return;
+                console.log(rowData);
+                checkoutbasket["orderid"] = rowData['id'];
+                if (rowData.paid == 0) {
+                    twal.err("Customer must need to pay downpayment first");
+                    return;
                 }
-                if(rowData.status == 2){
-                    twal.err("Customer already cancelled the order");return;
+                if (rowData.paid == 2) {
+                    twal.err("Customer already cancelled the order");
+                    return;
                 }
-                if(rowData.status ==10){
-                    twal.err("Customer already paid this order");return;
+                if (rowData.paid == 10) {
+                    twal.err("Customer already paid this order");
+                    return;
                 }
-                if(rowData.status != 1){
-                    twal.err("Order error");return;
+                if (rowData.paid != 1) {
+                    twal.err("Order error");
+                    return;
                 }
                 amountToPayInput.val(parseFloat(rowData.topay).toFixed(2));
                 amountReceivedInput.val('');
@@ -457,7 +457,7 @@
                 paymentModal.addClass('show');
 
                 paymentSubmitBtn.off('click').on('click', function(e) {
-                    e.preventDefault(); 
+                    e.preventDefault();
 
                     var amountToPay = parseFloat(amountToPayInput.val());
                     var amountReceived = parseFloat(amountReceivedInput.val());
@@ -467,17 +467,11 @@
                         return;
                     }
 
-                    // You can add more complex validation here if needed, like checking if amountReceived matches amountToPay
-                    // For now, we'll just set the status to "Paid" if a valid number is entered.
-
-                    // Update the row data
                     rowData.status = 'Paid';
                     rowData.dateEnd = new Date().toISOString().slice(0, 10);
 
-                    // Redraw the table
                     table.row(rowIndex).data(rowData).draw();
 
-                    // Hide the modal
                     paymentModal.removeClass('show');
                 });
 
@@ -485,6 +479,23 @@
                     paymentModal.removeClass('show');
                 });
             }
+
+            document.querySelector("#paymentForm").addEventListener("submit", function() {
+                event.preventDefault();
+                $data = DOM.form_data("#paymentForm");
+                $data['order'] = checkoutbasket["orderid"];
+                tyrax.post({
+                    url: "transaction/pay",
+                    request: $data,
+                    response: (send)=>{
+                        if(send.code == 200){
+                            twal.ok("Order paid").then(()=>location.reload());
+                        }else{
+                            twal.err(send.message);
+                        }
+                    }
+                })
+            })
         });
     </script>
 </body>

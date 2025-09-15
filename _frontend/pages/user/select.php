@@ -638,6 +638,7 @@
             }
 
             checkoutbtn.addEventListener("click", () => {
+                
                 twal.ask({
                     text: "Are you sure to proceed checkout?"
                 }).then((click) => {
@@ -647,7 +648,7 @@
                             location.href = "/";
                         }
                         check['id'] = id;
-                        console.log(check.package);
+                        
                         tyrax.post({
                             url: "checkout/pre",
                             request: {

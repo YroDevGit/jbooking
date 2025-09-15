@@ -10,7 +10,7 @@ use Classes\Date;
 use Tables\Package;
 use Models\downpaymentModel;
 
-$all = Order::find(["status"=>1]);
+$all = Order::all();
 $data = [];
 foreach ($all as $row => $order) {
     $scheduleId = $order["schedule"];
@@ -23,16 +23,16 @@ foreach ($all as $row => $order) {
     $order['dp'] = downpaymentModel::calculate($package['price']);
     $order['pack'] = $package;
     $topay = 0;
-    if($order['status']==0){
+    if($order['paid']==0){
         $topay =  $order['price'];
     }
-    if($order['status']==1){
+    if($order['paid']==1){
         $topay =  $order['price'] - $order['dp'];
     }
-    if($order['status']==3){
+    if($order['paid']==3){
         $topay =  0;
     }
-    if($order['status']==10){
+    if($order['paid']==10){
         $topay =  0;
     }
     $order['topay'] = $topay;
