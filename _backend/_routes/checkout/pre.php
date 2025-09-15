@@ -5,6 +5,7 @@ use Classes\Request;
 use Classes\Response;
 use Tables\Order;
 use Tables\Schedule;
+use Classes\Random;
 
 $package = Request::post("package");
 $theme = Request::post("theme");
@@ -34,6 +35,7 @@ $findorer = Order::findOne(["customer"=>$userid, "status"=>1]);
 if($findorer){
     Response::code(404)->message("You still have a pending order.!")->send();
 }
+$num = Random::integer(13, true);
 
 $add = Order::insert([
     "customer" => $userid,
@@ -41,6 +43,7 @@ $add = Order::insert([
     "package" => $package,
     "theme" => $theme,
     "colors" => $colors,
+    "ordernumber" => $num
 ]);
 
 Response::code(200)->message("Order submitted")->send();

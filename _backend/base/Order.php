@@ -12,6 +12,6 @@ class Order extends BaseTable {
 
     protected $hidden = [];
 
-    protected $timestamps = false;
+    protected $timestamps = true;
 }
 ?>

@@ -82,6 +82,24 @@ if (! function_exists("import_swal")) {
     }
 }
 
+if (! function_exists("import_ctr")) {
+    function import_ctr()
+    {
+    ?>
+        <script src="<?= assets('code/ctr.js') ?>"></script>
+    <?php
+    }
+}
+
+if (! function_exists("import_currency")) {
+    function import_currency()
+    {
+    ?>
+        <script src="<?= assets('code/currency.js') ?>"></script>
+    <?php
+    }
+}
+
 if (! function_exists("import_twal")) {
     function import_twal()
     {
@@ -96,6 +114,33 @@ if (! function_exists("import_jquery")) {
     {
     ?>
         <script src="<?= assets('code/jquery.js') ?>"></script>
+    <?php
+    }
+}
+
+if (! function_exists("import_paths")) {
+    function import_paths()
+    {
+    ?>
+        <script src="<?= assets('code/paths.js') ?>"></script>
+    <?php
+    }
+}
+
+if (! function_exists("import_loading")) {
+    function import_loading()
+    {
+    ?>
+        <script src="<?= assets('code/loading.js') ?>"></script>
+    <?php
+    }
+}
+
+if (! function_exists("import_secure")) {
+    function import_secure()
+    {
+    ?>
+        <script src="<?= assets('code/secure.js') ?>"></script>
     <?php
     }
 }

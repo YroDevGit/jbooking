@@ -148,6 +148,7 @@ Migration::table("assign", [
 Migration::table_ts("order", [
     "id" => "@primary",
     "customer" => "int",
+    "ordernumber"=> "varchar",
     "schedule" => "int",
     "package" => "int",
     "theme" => "varchar",
