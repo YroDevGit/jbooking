@@ -19,8 +19,14 @@ $find = Order::findOne([
     "status" => 1
 ]);
 
+
+//Nka set na order
 if ($find) {
-    $schedule = Schedule::findOne(["customer" => $id, "status" => 1]);
+    $schedule = Schedule::findOne(["customer" => $id, "status"=>1]);
+    if (!$schedule) {
+        Order::update(["id" => $id], ["status" => 2]);
+        Response::code(204)->message("You have no Active Schedule")->send();
+    }
     $package = Package::findOne(["id" => $find['package']]);
     $colors = $find['colors'];
     $exp = explode(", ", $colors);
@@ -28,12 +34,19 @@ if ($find) {
         "schedule" => $schedule,
         "package" => $package,
         "order" => $find,
-        "colors"=>$exp
+        "colors" => $exp
     ];
     Response::code(400)->message("Customer order has already been set")->variable($data)->send();
 }
 
-$schedule = Schedule::findOne(["customer" => $id, "status" => 1]);
+// Wla pa ka set or select order
+
+$schedule = Schedule::findOne(["customer" => $id, "status"=>1]);
+if (!$schedule) {
+    Order::update(["customer" => $id], ["status" => 2]);
+    Response::code(204)->message("You have no Active Schedule")->send();
+}
+
 $data = [
     "schedule" => $schedule
 ];

@@ -382,8 +382,31 @@
     <?= import_tyrux() ?>
 
     <script>
-        addEventListener("DOMContentLoaded", () => {
+        addEventListener("DOMContentLoaded", async() => {
 
+             async function checkFirst(){
+                return new Promise((resolve, reject) => {
+                    const id = SECURE.decrypt(localStorage.getItem('uu'));
+                    tyrax.get({
+                        url: "order/check",
+                        request: {
+                            id: id
+                        },
+                        response:(send)=>{
+                            resolve(send);
+                        },
+                        error: (err)=>{
+                            reject(err);
+                        }
+                    });
+                })
+            }
+
+            $response = await checkFirst();
+            if($response.code == 203 || $response.code == 204){
+                localStorage.removeItem("uu");
+                twal.err($response.message).then(()=>location.reload());
+            }
 
             const id = SECURE.decrypt(localStorage.getItem('uu'));
             tyrax.get({
@@ -393,8 +416,8 @@
                 },
                 response: (send) => {
                     if (send.code == 200) {
-                        
-                    }else{
+
+                    } else {
                         location.href = "?page=user/dashboard"
                     }
                 }
@@ -638,9 +661,10 @@
             }
 
             checkoutbtn.addEventListener("click", () => {
-                
+
                 twal.ask({
-                    text: "Are you sure to proceed checkout?"
+                    text: "Are you sure to proceed checkout?",
+                    effect: "flip"
                 }).then((click) => {
                     if (click.confirm) {
                         const id = SECURE.decrypt(localStorage.getItem("uu"));
@@ -648,7 +672,7 @@
                             location.href = "/";
                         }
                         check['id'] = id;
-                        
+
                         tyrax.post({
                             url: "checkout/pre",
                             request: {

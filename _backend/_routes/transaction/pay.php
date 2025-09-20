@@ -47,7 +47,13 @@ Transaction::insert([
 
 Order::update(["id"=>$order], ["paid"=>10]);
 
-Response::code(200)->message("OK")->send();
+$change = $amount - $net;
+
+Response::code(200)->message("OK")->var([
+    "change" => doubleval($change),
+    "topay" => $net,
+    "amount" => $amount
+])->send();
 
 
 

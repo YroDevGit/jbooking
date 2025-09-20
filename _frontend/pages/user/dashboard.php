@@ -275,6 +275,9 @@
             <h2>My Account</h2>
            
             <div class="account-actions">
+                <a id="cancelorder">Cancel Order</a>
+            </div>
+            <div class="account-actions">
                 <a href="#" id="logout">Logout</a>
             </div>
         </aside>
@@ -433,7 +436,12 @@
                     twal.err({
                         text: send.message
                     });
-                } else if (send.code == 400) {
+                }else if(send.code == 203 || send.code == 204){
+                    twal.err(send.message).then(()=>{
+                        localStorage.removeItem("uu");
+                        location.href = "/";
+                    });
+                }else if (send.code == 400) {
                     $theme = send.order.theme;
                     $order = send.order.id;
                     prbasket['ordernum'] = $order;
@@ -629,6 +637,24 @@
                     location.href = "/";
                 }
             })
+        });
+
+        cancelorder.addEventListener("click", function(){
+            twal.ask("Are you sure to cancel your order?").then((click)=>{
+                if(click.confirm){
+                    tyrax.get({
+                        url: "order/cancel",
+                        request: {order: prbasket['ordernum']},
+                        response: (send)=>{
+                            if(send.code == 200){
+                                twal.ok("Order cancelled").then(()=>location.reload());
+                            }else{
+                                twal.err(send.message);
+                            }
+                        }
+                    })
+                }
+            });
         });
 
     });

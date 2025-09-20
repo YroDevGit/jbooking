@@ -707,7 +707,8 @@
                     } else {
                         twal.err({
                             title: "Error",
-                            text: resp.message
+                            text: `${resp.message}`,
+                            html: true
                         });
                     }
                 },

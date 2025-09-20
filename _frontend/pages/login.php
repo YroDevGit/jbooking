@@ -168,7 +168,7 @@
     <div class="container">
         <div class="login-left">
             <div class="login-header">
-                <img src="https://via.placeholder.com/100x40" alt="Logo" class="logo">
+                <img src="<?=assets('sources/logo.png')?>" alt="Logo" class="logo">
                 <h1>Welcome Back</h1>
                 <p>Log in to your account to continue.</p>
             </div>

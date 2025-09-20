@@ -280,6 +280,7 @@
     <script>
         $(document).ready(async function() {
             var data = null;
+            let topay = 0;
 
             function getShedule($id) {
                 return new Promise((resolve, reject) => {
@@ -432,9 +433,11 @@
             }
 
             let checkoutbasket = [];
+            
             async function showPaymentModal(rowData, rowIndex) {
-                console.log(rowData);
+                //console.log(rowData);
                 checkoutbasket["orderid"] = rowData['id'];
+                topay = rowData['topay'];
                 if (rowData.paid == 0) {
                     twal.err("Customer must need to pay downpayment first");
                     return;
@@ -489,7 +492,16 @@
                     request: $data,
                     response: (send)=>{
                         if(send.code == 200){
-                            twal.ok("Order paid").then(()=>location.reload());
+                            $amount = send.amount;
+                            $topay = send.topay;
+                            $change = send.change;
+                            twal.ok("Order paid").then(()=>{
+                                twal.info({
+                                    title: "Details",
+                                    html: true,
+                                    text: `<div>Total: ${CURRENCY.peso($topay)}</div><div>Paid: ${CURRENCY.peso($amount)}</div><div><b>Change: ${CURRENCY.peso($change.toFixed(2))}</b></div>`,
+                                }).then(()=>location.reload());
+                            });
                         }else{
                             twal.err(send.message);
                         }
