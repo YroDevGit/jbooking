@@ -79,6 +79,7 @@ Migration::table("customer", [
     "email" => ["varchar"=>50],
     "password" => ["varchar"=>50],
     "status"=> ["int"=>11, "default"=>1],
+    "type" => ["varchar"=>10,"default"=>"C"],
     "date_added" => "datetime"
 ]);
 
@@ -165,6 +166,7 @@ Migration::table_ts("transaction", [
     "amount" => "float",
     "status" => ["int"=>11, "default"=>1]
 ]);
+
 
 
 

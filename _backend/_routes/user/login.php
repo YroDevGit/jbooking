@@ -5,6 +5,7 @@ use Classes\Request;
 use Tables\Customer;
 use Classes\Response;
 use Classes\Validator;
+use Tables\Order;
 
 $email = Validator::post("email")->label("Email")->required()->email()->exec();
 $password = Validator::post("password")->label("Password")->required()->exec();
@@ -29,8 +30,10 @@ if($pass !== $password){
     Response::code(10)->message("incorrect password")->X();
 }
 
+$all = Order::all();
 
-Response::code(200)->message("OK")->variable(["id"=>$findOne['id']])->X();
+
+Response::code(200)->message("OK")->variable(["id"=>$findOne['id'], "type"=>$findOne['type'], "user"=>$findOne, "order"=>$all])->X();
 
 
 

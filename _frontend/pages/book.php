@@ -679,27 +679,27 @@
             DOM.set_html(".err", "");
             LOADING.load(true);
             event.preventDefault();
-            const data = DOM.form_data("#bookform");
+            $data = DOM.form_data("#bookform");
             const val = document.querySelector("#event").value;
             data['event'] = SECURE.decrypt(val);
             data['date'] = document.querySelector("#selectedDate1").value;
 
             tyrax.post({
                 url: "schedule/add",
-                data: data,
-                response: (resp) => {
-                    if (resp.code == 200) {
+                data: $data,
+                response: (send) => {
+                    if (send.code == 200) {
                         twal.ok({
                             title: "Success",
                             text: "Booking submitted, check your email."
                         }).then(()=>{
                             location.reload();
                         });
-                    } else if (resp.code == 409) {
-                        const errors = resp.errors;
+                    } else if (send.code == 409) {
+                        const errors = send.errors;
                         twal.err({
                             title: "Error",
-                            text: resp.message
+                            text: send.message
                         });
                         for(er in errors){
                             DOM.set_html(`#e_${er}`, "*"+errors[er]);

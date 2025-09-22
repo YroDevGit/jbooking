@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -44,7 +45,8 @@
 
         .logo {
             margin-bottom: 20px;
-            max-width: 100px; /* Adjust size as needed */
+            max-width: 100px;
+            /* Adjust size as needed */
         }
 
         h1 {
@@ -159,16 +161,28 @@
 
         .login-right {
             flex: 1;
-            background: url('https://images.unsplash.com/photo-1628155998188-0f0f5b1c8c5c?q=80&w=1974&auto=format&fit=crop') no-repeat center center/cover;
+            background: url('<?=assets('party.webp')?>') no-repeat center center/cover;
             /* Placeholder background image from Unsplash */
+        }
+        .right-content{
+            color:white;
+            display: flex;
+            height: 100%;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+        }
+        .right-content b{
+            font-size: 30px;
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="login-left">
             <div class="login-header">
-                <img src="<?=assets('sources/logo.png')?>" alt="Logo" class="logo">
+                <img src="<?= assets('sources/logo.png') ?>" alt="Logo" class="logo">
                 <h1>Welcome Back</h1>
                 <p>Log in to your account to continue.</p>
             </div>
@@ -176,11 +190,11 @@
                 <form id="loginForm">
                     <div class="form-group">
                         <label for="email">Email</label>
-                        <input type="text" id="email" placeholder="Enter your email" >
+                        <input type="text" id="email" placeholder="Enter your email">
                     </div>
                     <div class="form-group">
                         <label for="password">Password</label>
-                        <input type="password" id="password" placeholder="Enter your password" >
+                        <input type="password" id="password" placeholder="Enter your password">
                     </div>
                     <button type="submit" class="login-button">Log In</button>
                 </form>
@@ -188,19 +202,23 @@
                     <a href="#">Forgot Password?</a>
                 </p>
                 <div class="or-separator">
-                    <hr><span>or</span><hr>
+                    <hr><span>or</span>
+                    <hr>
                 </div>
-                
+
             </div>
         </div>
         <div class="login-right">
+            <div class="right-content">
+                <b>EVENT BOOKING SYSTEM</b>
             </div>
+        </div>
     </div>
 
-    <script src="<?=assets('code/loading.js')?>"></script>
-    <script src="<?=assets('code/secure.js')?>"></script>
-    <?=import_twal()?>
-    <?=import_tyrux()?>
+    <script src="<?= assets('code/loading.js') ?>"></script>
+    <script src="<?= assets('code/secure.js') ?>"></script>
+    <?= import_twal() ?>
+    <?= import_tyrux() ?>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -213,22 +231,33 @@
 
                 tyrax.post({
                     url: "user/login",
-                    data: {email: email, password: password},
-                    before: ()=> LOADING.load(true),
-                    done: ()=> LOADING.load(false),
-                    response: (response)=>{
-                        if(response.code == 10){
+                    data: {
+                        email: email,
+                        password: password
+                    },
+                    before: () => LOADING.load(true),
+                    done: () => LOADING.load(false),
+                    response: (response) => {
+                        if (response.code == 10) {
                             twal.err({
                                 title: "Error",
                                 text: response.message
                             });
-                        }
-                        else if(response.code == 200){
-                            localStorage.setItem("uu",SECURE.encrypt(response.id));
+                        } else if (response.code == 200) {
+                            localStorage.setItem("uu", SECURE.encrypt(response.id));
+                            const type = response.type;
+                            if(type == "C"){
                             twal.ok({
                                 title: "Success",
                                 text: "Login success"
-                            }).then(()=>location.href ="?page=user/dashboard");
+                            }).then(() => location.href = "?page=user/dashboard");
+                        }
+                        if(type == "A"){
+                            twal.ok({
+                                title: "Success",
+                                text: "Login success"
+                            }).then(() => location.href = "?page=admin/order");
+                        }
                         }
                     }
                 })
@@ -236,4 +265,5 @@
         });
     </script>
 </body>
+
 </html>

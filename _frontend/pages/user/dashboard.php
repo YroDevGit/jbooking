@@ -278,6 +278,9 @@
                 <a id="cancelorder">Cancel Order</a>
             </div>
             <div class="account-actions">
+                <a id="changepass">Change Password</a>
+            </div>
+            <div class="account-actions">
                 <a href="#" id="logout">Logout</a>
             </div>
         </aside>
@@ -362,6 +365,34 @@
         </div>
     </div>
 
+    <div class="modal fade" id="passmodal" tabindex="-1" aria-labelledby="passwordModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content rounded-3 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="passwordModalLabel">Change password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <form id="changepassword">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">New Password</label>
+                            <input type="text"  class="form-control" id="pass1" name="pass1" placeholder="">
+                        </div>
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">Re-Enter Password</label>
+                            <input type="text"  class="form-control" id="pass2" name="pass2" placeholder="">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit Payment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 
     <div class="modal fade" id="otpModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
         <div class="modal-dialog">
@@ -410,6 +441,7 @@
 <script src="<?= assets("code/loading.js") ?>"></script>
 <?= import_twal() ?>
 <?= import_tyrux() ?>
+
 <script>
     document.addEventListener('DOMContentLoaded', () => {
 
@@ -421,6 +453,31 @@
 
         const otpM = document.getElementById('otpModal');
         const otpModal = new bootstrap.Modal(otpM);
+
+        const otpP = document.getElementById('passmodal');
+        const passModal = new bootstrap.Modal(otpP);
+
+        changepass.addEventListener("click", ()=>{
+            passModal.show();
+        });
+
+        changepassword.addEventListener("submit", ()=>{
+            event.preventDefault();
+            $id = SECURE.decrypt(localStorage.getItem('uu'));
+            const data = DOM.form_data("#changepassword");
+            data['id'] = $id;
+            tyrax.post({
+                url: "password/change",
+                request: data,
+                response: (send)=>{
+                    if(send.code == 200){
+                        twal.ok("Password Changed").then(()=>location.reload());
+                    }else{
+                        twal.err(send.message);
+                    }
+                }
+            })
+        });
 
 
         const id = SECURE.decrypt(localStorage.getItem('uu'));
